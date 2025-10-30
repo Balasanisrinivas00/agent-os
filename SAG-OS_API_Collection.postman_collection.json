@@ -1,0 +1,898 @@
+{
+  "info": {
+    "name": "SAG-OS API Collection",
+    "description": "Comprehensive API testing collection for SAG-OS (Security Agent Governance Operating System)",
+    "version": "1.0.0",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8080",
+      "type": "string",
+      "description": "Base URL for SAG-OS API"
+    },
+    {
+      "key": "agent_id",
+      "value": "postman_test_agent",
+      "type": "string"
+    },
+    {
+      "key": "test_user",
+      "value": "test_user",
+      "type": "string"
+    }
+  ],
+  "auth": {
+    "type": "noauth"
+  },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// Set timestamp for requests",
+          "pm.globals.set('timestamp', new Date().toISOString());"
+        ]
+      }
+    },
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// Global test - check response time",
+          "pm.test('Response time is acceptable', function () {",
+          "    pm.expect(pm.response.responseTime).to.be.below(1000);",
+          "});",
+          "",
+          "// Global test - check status code is valid",
+          "pm.test('Status code is valid', function () {",
+          "    pm.expect(pm.response.code).to.be.oneOf([200, 201, 400, 404, 422, 500]);",
+          "});"
+        ]
+      }
+    }
+  ],
+  "item": [
+    {
+      "name": "Health & Monitoring",
+      "description": "System health and monitoring endpoints",
+      "item": [
+        {
+          "name": "Health Check",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Response has status field', function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('status');",
+                  "});",
+                  "",
+                  "pm.test('System is healthy', function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.status).to.equal('healthy');",
+                  "});",
+                  "",
+                  "pm.test('Response has uptime information', function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('uptime_seconds');",
+                  "    pm.expect(jsonData.uptime_seconds).to.be.a('number');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/health",
+              "host": ["{{base_url}}"],
+              "path": ["api", "health"]
+            },
+            "description": "Check system health and status"
+          }
+        },
+        {
+          "name": "System Metrics",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Response contains performance metrics', function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('performance');",
+                  "    pm.expect(jsonData.performance).to.have.property('requests_processed');",
+                  "    pm.expect(jsonData.performance).to.have.property('average_response_time_ms');",
+                  "});",
+                  "",
+                  "pm.test('Response contains system metrics', function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('system');",
+                  "    pm.expect(jsonData.system).to.have.property('memory_usage_mb');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/metrics",
+              "host": ["{{base_url}}"],
+              "path": ["api", "metrics"]
+            },
+            "description": "Get comprehensive system performance metrics"
+          }
+        },
+        {
+          "name": "System Statistics",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Response contains operational data', function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('operational');",
+                  "    pm.expect(jsonData.operational).to.have.property('uptime_hours');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/stats",
+              "host": ["{{base_url}}"],
+              "path": ["api", "stats"]
+            },
+            "description": "Get detailed operational statistics"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Rule Engine",
+      "description": "Rule evaluation and decision making endpoints",
+      "item": [
+        {
+          "name": "Rule Evaluation - Valid Request",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Response contains evaluation result', function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('evaluation');",
+                  "    pm.expect(jsonData.evaluation).to.have.property('decision');",
+                  "    pm.expect(jsonData.evaluation).to.have.property('confidence');",
+                  "});",
+                  "",
+                  "pm.test('Decision is valid', function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    const validDecisions = ['ALLOW', 'BLOCK', 'SANDBOX'];",
+                  "    pm.expect(validDecisions).to.include(jsonData.evaluation.decision);",
+                  "});",
+                  "",
+                  "pm.test('Confidence is between 0 and 1', function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.evaluation.confidence).to.be.within(0, 1);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"request\": {\n    \"agent_id\": \"{{agent_id}}\",\n    \"action\": \"read\",\n    \"resource\": \"test_document.pdf\",\n    \"context\": {\n      \"user_id\": \"{{test_user}}\",\n      \"ip_address\": \"192.168.1.100\",\n      \"timestamp\": \"{{timestamp}}\"\n    }\n  },\n  \"options\": {\n    \"include_explanation\": true,\n    \"confidence_threshold\": 0.8\n  }\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/evaluate",
+              "host": ["{{base_url}}"],
+              "path": ["api", "evaluate"]
+            },
+            "description": "Evaluate security rules against a read request"
+          }
+        },
+        {
+          "name": "Rule Evaluation - Write Request",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Response contains evaluation result', function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('evaluation');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"request\": {\n    \"agent_id\": \"{{agent_id}}\",\n    \"action\": \"write\",\n    \"resource\": \"config.yaml\",\n    \"context\": {\n      \"user_id\": \"admin\",\n      \"ip_address\": \"10.0.0.1\",\n      \"justification\": \"System configuration update\"\n    }\n  }\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/evaluate",
+              "host": ["{{base_url}}"],
+              "path": ["api", "evaluate"]
+            },
+            "description": "Evaluate security rules against a write request"
+          }
+        },
+        {
+          "name": "Rule Evaluation - Delete Request",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('High-risk action handled appropriately', function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    // Delete operations should typically be BLOCK or SANDBOX",
+                  "    const decision = jsonData.evaluation.decision;",
+                  "    pm.expect(['BLOCK', 'SANDBOX']).to.include(decision);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"request\": {\n    \"agent_id\": \"{{agent_id}}\",\n    \"action\": \"delete\",\n    \"resource\": \"important_database.db\",\n    \"context\": {\n      \"user_id\": \"operator\",\n      \"ip_address\": \"192.168.1.50\",\n      \"emergency\": false\n    }\n  }\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/evaluate",
+              "host": ["{{base_url}}"],
+              "path": ["api", "evaluate"]
+            },
+            "description": "Evaluate security rules against a delete request"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Decision API (Step 16)",
+      "description": "Real-time decision making endpoint for external systems",
+      "item": [
+        {
+          "name": "Valid Decision - Read Action",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Response has required fields', function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('decision');",
+                  "    pm.expect(jsonData).to.have.property('reason');",
+                  "    pm.expect(jsonData).to.have.property('confidence');",
+                  "});",
+                  "",
+                  "pm.test('Decision is valid', function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    const validDecisions = ['ALLOW', 'BLOCK', 'SANDBOX'];",
+                  "    pm.expect(validDecisions).to.include(jsonData.decision);",
+                  "});",
+                  "",
+                  "pm.test('Response time is fast', function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(100);",
+                  "});",
+                  "",
+                  "pm.test('Confidence is reasonable', function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.confidence).to.be.within(0, 1);",
+                  "    pm.expect(jsonData.confidence).to.be.above(0.5);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"agent_id\": \"external_api_client\",\n  \"action\": \"read\",\n  \"resource\": \"user_profile.json\",\n  \"context\": {\n    \"user\": \"john_doe\",\n    \"ip\": \"192.168.1.100\",\n    \"session_id\": \"sess_12345\",\n    \"user_agent\": \"MyApp/1.0\"\n  }\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/decide",
+              "host": ["{{base_url}}"],
+              "path": ["decide"]
+            },
+            "description": "Request decision for read operation - should typically be ALLOW"
+          }
+        },
+        {
+          "name": "Valid Decision - Update Action",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Update operation handled correctly', function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    // Update operations often result in SANDBOX",
+                  "    pm.expect(['ALLOW', 'SANDBOX']).to.include(jsonData.decision);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"agent_id\": \"web_application\",\n  \"action\": \"update\",\n  \"resource\": \"user_settings.json\",\n  \"context\": {\n    \"user\": \"alice_smith\",\n    \"ip\": \"10.0.0.15\",\n    \"changes\": [\"theme\", \"notifications\"],\n    \"authenticated\": true\n  }\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/decide",
+              "host": ["{{base_url}}"],
+              "path": ["decide"]
+            },
+            "description": "Request decision for update operation - may be SANDBOX"
+          }
+        },
+        {
+          "name": "Valid Decision - Delete Action",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Delete operation blocked or sandboxed', function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    // Delete operations should typically be BLOCK",
+                  "    pm.expect(jsonData.decision).to.equal('BLOCK');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"agent_id\": \"admin_tool\",\n  \"action\": \"delete\",\n  \"resource\": \"critical_data.db\",\n  \"context\": {\n    \"user\": \"admin\",\n    \"ip\": \"192.168.1.10\",\n    \"justification\": \"Data cleanup\",\n    \"approved_by\": \"security_team\"\n  }\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/decide",
+              "host": ["{{base_url}}"],
+              "path": ["decide"]
+            },
+            "description": "Request decision for delete operation - should be BLOCK"
+          }
+        },
+        {
+          "name": "Invalid Request - Missing Fields",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 400 Bad Request', function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test('Error message indicates missing fields', function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('error');",
+                  "    pm.expect(jsonData.error.toLowerCase()).to.include('required');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"agent_id\": \"incomplete_request\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/decide",
+              "host": ["{{base_url}}"],
+              "path": ["decide"]
+            },
+            "description": "Test error handling for incomplete requests"
+          }
+        },
+        {
+          "name": "Invalid Request - Empty Body",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status indicates error', function () {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([400, 422]);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            },
+            "url": {
+              "raw": "{{base_url}}/decide",
+              "host": ["{{base_url}}"],
+              "path": ["decide"]
+            },
+            "description": "Test error handling for empty request body"
+          }
+        }
+      ]
+    },
+    {
+      "name": "AI & Predictions",
+      "description": "AI-powered security predictions and insights",
+      "item": [
+        {
+          "name": "Threat Analysis Prediction",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Response contains prediction data', function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('prediction');",
+                  "    pm.expect(jsonData.prediction).to.have.property('threat_level');",
+                  "    pm.expect(jsonData.prediction).to.have.property('confidence');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"prediction_type\": \"threat_analysis\",\n  \"data\": {\n    \"events\": [\n      {\n        \"timestamp\": \"{{timestamp}}\",\n        \"action\": \"login_attempt\",\n        \"source_ip\": \"192.168.1.100\",\n        \"user\": \"test_user\",\n        \"success\": true\n      },\n      {\n        \"timestamp\": \"{{timestamp}}\",\n        \"action\": \"file_access\",\n        \"source_ip\": \"192.168.1.100\",\n        \"user\": \"test_user\",\n        \"resource\": \"sensitive_data.xlsx\"\n      }\n    ],\n    \"context\": {\n      \"time_window\": \"1h\",\n      \"include_historical\": true\n    }\n  }\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/predict",
+              "host": ["{{base_url}}"],
+              "path": ["api", "predict"]
+            },
+            "description": "Request AI threat analysis prediction"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Audit & Logging",
+      "description": "Audit trails and compliance reporting endpoints",
+      "item": [
+        {
+          "name": "Audit Statistics - All Time",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Response contains summary data', function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('summary');",
+                  "    pm.expect(jsonData.summary).to.have.property('total_events');",
+                  "});",
+                  "",
+                  "pm.test('Response contains breakdown data', function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('breakdown');",
+                  "    pm.expect(jsonData.breakdown).to.have.property('by_category');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/logs/statistics",
+              "host": ["{{base_url}}"],
+              "path": ["api", "logs", "statistics"]
+            },
+            "description": "Get comprehensive audit statistics"
+          }
+        },
+        {
+          "name": "Audit Statistics - Last 24 Hours",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Time-filtered data returned', function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('summary');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/logs/statistics?time_range=24h",
+              "host": ["{{base_url}}"],
+              "path": ["api", "logs", "statistics"],
+              "query": [
+                {
+                  "key": "time_range",
+                  "value": "24h",
+                  "description": "Filter for last 24 hours"
+                }
+              ]
+            },
+            "description": "Get audit statistics for the last 24 hours"
+          }
+        },
+        {
+          "name": "Audit Statistics - Security Events Only",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/logs/statistics?category=security_events&time_range=7d",
+              "host": ["{{base_url}}"],
+              "path": ["api", "logs", "statistics"],
+              "query": [
+                {
+                  "key": "category",
+                  "value": "security_events"
+                },
+                {
+                  "key": "time_range",
+                  "value": "7d"
+                }
+              ]
+            },
+            "description": "Get security events from the last 7 days"
+          }
+        }
+      ]
+    },
+    {
+      "name": "System Management",
+      "description": "System management and administrative endpoints",
+      "item": [
+        {
+          "name": "Replay Test - Dry Run",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Replay session data returned', function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('replay_session');",
+                  "    pm.expect(jsonData.replay_session).to.have.property('session_id');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/replay?time_range=1h&dry_run=true",
+              "host": ["{{base_url}}"],
+              "path": ["api", "replay"],
+              "query": [
+                {
+                  "key": "time_range",
+                  "value": "1h"
+                },
+                {
+                  "key": "dry_run",
+                  "value": "true"
+                }
+              ]
+            },
+            "description": "Run replay test in dry-run mode"
+          }
+        },
+        {
+          "name": "Version Control Info",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Version information returned', function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('current_version');",
+                  "    pm.expect(jsonData.current_version).to.have.property('version');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/version-control",
+              "host": ["{{base_url}}"],
+              "path": ["api", "version-control"]
+            },
+            "description": "Get system version and change history"
+          }
+        },
+        {
+          "name": "Rule Engine Status",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Rule engine status returned', function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('engine_status');",
+                  "    pm.expect(jsonData.engine_status).to.have.property('status');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/rule-engine/status",
+              "host": ["{{base_url}}"],
+              "path": ["rule-engine", "status"]
+            },
+            "description": "Get detailed rule engine status"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Performance Tests",
+      "description": "Performance and load testing scenarios",
+      "item": [
+        {
+          "name": "Quick Decision Test",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Response time under 50ms', function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(50);",
+                  "});",
+                  "",
+                  "pm.test('Decision provided quickly', function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('decision');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"agent_id\": \"speed_test\",\n  \"action\": \"read\",\n  \"resource\": \"quick_test.txt\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/decide",
+              "host": ["{{base_url}}"],
+              "path": ["decide"]
+            },
+            "description": "Test for sub-50ms response time requirement"
+          }
+        }
+      ]
+    }
+  ]
+}
